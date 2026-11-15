@@ -81,7 +81,7 @@ node packages/mcp/bin/flowdeck.js docs/demo-plan.md
 | `packages/mcp/` | MCP 服务、画布宿主(HTTP/WS)、CLI |
 | `packages/web/` | React 画布页(框线图画布,唯一编辑面) |
 | `packages/vscode/` | VS Code 系内嵌扩展(IDE 窗口内显示画布,vsce 打包,不发布 npm) |
-| `scripts/` | 端到端测试、交互演示驱动、发布准备 |
+| `scripts/` | 端到端测试、交互演示驱动、发布准备、动效令牌闸门 |
 
 每块的细节在各目录 `README.md`,整棵树见 [目录说明](目录说明.md)。
 

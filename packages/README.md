@@ -25,7 +25,8 @@
 
 ## 和谁打交道
 
-- **上游**:根 `package.json` 的 workspace 声明把三个 npm 运行时包接进 monorepo;agent 通过 stdio 调 mcp。
+- **上游**:根 `package.json` 的 workspace 声明把四个包接进 monorepo(三个 npm 运行时包
+  core/mcp/web + vscode 扩展,后者 private 不发布 npm);agent 通过 stdio 调 mcp。
 - **下游**:`scripts/e2e.mjs` 与 `scripts/manual-session.mjs` 消费 mcp 的构建产物;
   `scripts/prepare-publish.mjs` 把 web 构建产物拷进 mcp 的发布布局。
 - **改这里之后要跑**:`npm run build && npm run test:e2e`(动了 core 还要跑图算法验证,

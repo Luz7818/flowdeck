@@ -18,6 +18,12 @@
 发布顺序固定先 core 后 mcp:mcp 的 `dependencies` 声明了 `@flowdeck/core`,顺序反了会发布
 一个指向不存在版本的包。
 
+CI 发布走 `.github/workflows/publish.yml`(Trusted Publisher / OIDC,仅 `workflow_dispatch`
+手动触发,tag 推送不触发):先复跑 `prepare-publish.mjs` + `test:core` + `test:e2e`,全绿后
+core → mcp 两步 `npm publish`。首次发布按上表手动路径;配置 Trusted Publisher 后的后续版本
+可 dispatch 该工作流(前提:该版本号从未发布过),完整清单见 `node scripts/prepare-publish.mjs`
+打印的 checklist。
+
 ## 环境与密钥
 
 - npm 账号与登录:`npm whoami` 应输出用户名;未登录先 `npm login`。

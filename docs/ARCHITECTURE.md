@@ -5,7 +5,8 @@
 
 ## 架构总览
 
-仓库是 npm workspaces monorepo,三个包各管一段:`@flowdeck/core` 是纯逻辑库(schema、图算法、
+仓库是 npm workspaces monorepo,三个 npm 运行时包各管一段(另有可选的 VS Code 系内嵌扩展
+`packages/vscode`,见下段):`@flowdeck/core` 是纯逻辑库(schema、图算法、
 解析、摘要),`@flowdeck/mcp` 是进程侧服务(MCP 工具 + 本地 HTTP/WebSocket 宿主 + CLI),
 `packages/web` 是浏览器画布(React Flow 框线图,唯一编辑面)。数据流向一句话:agent 调
 `present_plan` 传入结构化计划 → 宿主建会话并自动打开浏览器 → 用户在画布上自由连线编辑(编辑
@@ -37,7 +38,7 @@ frame-ancestors,iframe 嵌入不被宿主响应头挡;确认/自动保存/取消
 
 ```
 flowdeck/
-├── .github/          CI(workflows/ci.yml:build + e2e,ubuntu/windows 矩阵)
+├── .github/          CI 与发布工作流(workflows/ci.yml:build + test:core + e2e,ubuntu/windows 矩阵 + token-gate;workflows/publish.yml:npm 发布,仅手动触发)
 ├── docs/             手册与规范(GET-START/ARCHITECTURE/CODE-STYLE/TESTING/GIT/DEPLOYMENT/ide-setup/demo-plan)
 ├── packages/         工作区包(说明:packages/README.md)
 │   ├── core/         纯逻辑库:schema/graph/markdown/summary/normalize(说明:packages/README.md)

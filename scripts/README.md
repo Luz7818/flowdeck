@@ -13,11 +13,12 @@
 | `e2e.mjs` | 无头端到端:模拟 MCP 客户端 → 画布会话 → WS 编辑 → 确认,断言摘要/存档/历史 API | 门禁,经 `npm run test:e2e` 运行;改协议必须同步它 |
 | `manual-session.mjs` | 交互演示驱动:弹出画布并挂起等确认,结果打成 JSON | 调试与人工冒烟用;支持 `FLOWDECK_PORT` / `FLOWDECK_NO_OPEN` / `FLOWDECK_TIMEOUT_MS` |
 | `prepare-publish.mjs` | 发布准备:全量构建 + 拷画布进 `packages/mcp/web-dist/` + 对齐 `server.json` 版本 + 两包 pack 演练 + 打印清单 | 发布前必跑;见 `docs/DEPLOYMENT.md` |
+| `check-tokens.mjs` | 动效令牌闸门:三断言(`var(--dur` 有消费 / web src `transition-all` 清零 / `index.css` 裸秒值仅剩豁免行) | 门禁,经 `npm run check:tokens` 运行;CI 的 token-gate job 同跑 |
 
 ## 和谁打交道
 
 - **上游**:`packages/core`(e2e 断言依赖其 schema 语义)、`packages/mcp/dist`(stdio 启动被测服务)、
-  `packages/web/dist`(画布静态产物)。
+  `packages/web/dist`(画布静态产物)、`packages/web/src`(check-tokens 检查动效令牌)。
 - **下游**:开发者与 CI(将来)跑 `npm run test:e2e`;发布者跑 `prepare-publish.mjs`。
 - **改这里之后要跑**:`npm run test:e2e`。
 

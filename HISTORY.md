@@ -881,3 +881,23 @@
 - 复核:npm run build(三包 exit 0)+ npm run test:core(48 全绿)+ npm run test:e2e
   (ALL PASS)+ npm run check:tokens 三断言全绿 + python check_docs.py flowdeck
   exit 0 + publish.yml 经 actions/actionlint 与 node YAML 解析校验通过。
+
+## 2026-11-15 · 文档核对批:npm 发布状态复核 + 共享文档漂移清零
+
+- **发布状态复核(重要更正)**:公开 npm registry 上 `@flowdeck/mcp` 与 `@flowdeck/core`
+  均不存在——`npm view @flowdeck/mcp version` 与 `npm view @flowdeck/core version` 对
+  registry.npmjs.org 均返回 E404(2026-11-15 实测)。npm 首发尚未发生;FD-01 条目与
+  prepare-publish 清单里「0.9.0 已手动首发」是清单第 2-3 步执行后的前瞻口径,当前实际
+  发布状态以 TODO.md 模块 7「待 npm 账号发布」为准。连带影响:README 徽章在发布前显示
+  package not found;`npx -y @flowdeck/mcp …` 与全局安装指令要等 publish 落地才可用,
+  发布前的可跑入口是仓库开发路径(`node packages/mcp/bin/flowdeck.js …`,本批复核 exit 0)。
+- 顺带修正核对中发现的四处共享文档漂移:`scripts/README.md` 文件清单补
+  `check-tokens.mjs`(2026-11-05 批2 新增的令牌闸门,当时漏更)+ 上游补 `packages/web/src`;
+  README 目录表 scripts 行补动效令牌闸门;`目录说明.md` 与 `docs/ARCHITECTURE.md` 的
+  `.github/` 注解补 test:core / token-gate / publish.yml;`packages/README.md` 上游
+  「三个 npm 运行时包」改四个包(vscode 在 workspace 声明内,private 不发布 npm);
+  `docs/DEPLOYMENT.md` 补 `publish.yml` CI 发布路径说明(OIDC / 仅手动触发)。
+- 复核(本批实测):`npm run test:core` 48 全绿;`npm run test:e2e` 结尾 ALL PASS;
+  `npm run build` 三包 exit 0;`npm run check:tokens` 三断言全绿;
+  `node packages/mcp/bin/flowdeck.js doctor` exit 0;
+  `python check_docs.py flowdeck` exit 0(纯文档批次)。
