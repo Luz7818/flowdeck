@@ -12,7 +12,7 @@
 - 核心功能:
   - `present_plan` MCP 工具:把 agent 的结构化计划渲染为画布,确认后返回线性化计划与摘要
   - 框线图编辑:节点自由拖拽、拉线改执行顺序、拉线加依赖、添加/删除模块、连线改接与删除
-  - 零 LLM 手动模式:`npx @flowdeck/mcp open` 把 Markdown 计划变成画布;`npx @flowdeck/mcp history` 回看确认记录;`npx @flowdeck/mcp serve` 启动 MCP 服务器(npx/发布形态入口)
+  - 零 LLM 手动模式:`flowdeck open` 把 Markdown 计划变成画布;`flowdeck history` 回看确认记录;`flowdeck serve` 启动 MCP 服务器(仓库态入口 `node packages/mcp/bin/flowdeck.js <子命令>`;npm 发布后对应 `npx @flowdeck/mcp <子命令>`,当前尚未上架)
 - 技术栈:TypeScript(strict)运行于 Node ≥ 20;MCP SDK `@modelcontextprotocol/sdk` ^1.32;
   画布 React 19 + `@xyflow/react` 12;样式 Tailwind 4(复核:`node -v`、`npm ls @xyflow/react react`)
 - 详情:[README.md](README.md)、[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -97,13 +97,14 @@
 ## Git 索引
 
 - Git 规范:[docs/GIT.md](docs/GIT.md)(分支提交、必须入库/禁止上传、commit message、一批一提交)
-- 工作区文档门禁:提交前跑 `python check_docs.py flowdeck`(见 §十一,退出码 0 才许提交)
+- 工作区文档门禁:提交前跑 `python ../文档标准/check_docs.py flowdeck`(仅本工作区可用:检查器在仓库外的 `文档标准/` 下,退出码 0 才许提交)
 
 ## 当前状态
 
 | 项 | 值 | 复核命令 |
 |---|---|---|
 | 版本 | 0.9.0 | `node -p "require('./packages/mcp/package.json').version"` |
+| npm 发布 | 未上架(2026-12-17 复核 `npm view @flowdeck/mcp version` 返回 E404),待账号发布 | `npm view @flowdeck/mcp version` |
 | 端到端测试 | 全部断言通过,预期输出含 ALL PASS(37 条) | `npm run test:e2e` |
 | core 单测 | 48 用例全绿(node:test,零依赖) | `npm run test:core` |
 | 构建 | 三包(core → web → mcp)exit 0 | `npm run build` |

@@ -2,7 +2,7 @@
 
 > 用途:说明本目录在整个项目里管哪一段,以及每个脚本干什么。
 
-本目录放跨包的开发工具脚本:一条无头端到端回归、一个交互演示驱动、一个发布准备入口。
+本目录放跨包的开发工具脚本:一条无头端到端回归、一个交互演示驱动、一个发布准备入口与一个动效令牌闸门。
 输入是各包的构建产物(`packages/*/dist` 与 `packages/web/dist`),输出是测试结论、演示会话
 与可发布的打包布局。去掉本目录项目仍可运行,但失去回归门禁与发布能力。
 
@@ -19,7 +19,7 @@
 
 - **上游**:`packages/core`(e2e 断言依赖其 schema 语义)、`packages/mcp/dist`(stdio 启动被测服务)、
   `packages/web/dist`(画布静态产物)、`packages/web/src`(check-tokens 检查动效令牌)。
-- **下游**:开发者与 CI(将来)跑 `npm run test:e2e`;发布者跑 `prepare-publish.mjs`。
+- **下游**:开发者与 CI 跑 `npm run test:e2e`(CI 另跑 `check-tokens.mjs`);发布者跑 `prepare-publish.mjs`。
 - **改这里之后要跑**:`npm run test:e2e`。
 
 ## 别动

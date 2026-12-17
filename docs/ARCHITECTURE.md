@@ -39,14 +39,15 @@ frame-ancestors,iframe 嵌入不被宿主响应头挡;确认/自动保存/取消
 ```
 flowdeck/
 ├── .github/          CI 与发布工作流(workflows/ci.yml:build + test:core + e2e,ubuntu/windows 矩阵 + token-gate;workflows/publish.yml:npm 发布,仅手动触发)
-├── docs/             手册与规范(GET-START/ARCHITECTURE/CODE-STYLE/TESTING/GIT/DEPLOYMENT/ide-setup/demo-plan)
+├── docs/             手册与规范(GET-START/ARCHITECTURE/CODE-STYLE/TESTING/GIT/DEPLOYMENT/ide-setup/demo-plan;screenshots/ 文档截图)
 ├── packages/         工作区包(说明:packages/README.md)
 │   ├── core/         纯逻辑库:schema/graph/markdown/summary/normalize(说明:packages/README.md)
 │   ├── mcp/          MCP 服务 + 画布宿主 + CLI(说明:packages/README.md)
 │   ├── web/          React 画布页(说明:packages/README.md)
 │   └── vscode/       VS Code 系内嵌扩展(vsce 打包,不发布 npm;说明:packages/vscode/README.md)
-├── scripts/          e2e / 交互演示驱动 / 发布准备(说明:scripts/README.md)
+├── scripts/          e2e / 交互演示驱动 / 发布准备 / 动效令牌闸门(说明:scripts/README.md)
 ├── AGENTS.md         协作规范唯一权威入口
+├── CLAUDE.md         计划确认规范片段(Claude Code 规则文件模板)
 ├── DESIGN.md         视觉与交互规范
 ├── HISTORY.md        版本与决策记录(只追加)
 ├── README.md         项目首页
@@ -54,10 +55,10 @@ flowdeck/
 ├── 目录说明.md        全仓导航
 ├── server.json       MCP Registry 提交清单(版本由 prepare-publish.mjs 与包版本对齐)
 ├── LICENSE           MIT
-├── package.json      workspace 根清单(npm run build / dev:web / test:e2e)
+├── package.json      workspace 根清单与全仓脚本(build / dev:web / test:core / test:e2e / check:tokens / package:vsix)
 ├── package-lock.json 依赖锁
 ├── tsconfig.base.json TypeScript 基础配置,各包 tsconfig 继承它
-└── .gitignore        忽略 node_modules 与各 dist
+└── .gitignore        忽略 node_modules、dist/web-dist、*.vsix、*.flowdeck-backup 与日志
 ```
 
 根目录每个文件的用途已逐个列在上方;`AGENTS.md`、`HISTORY.md`、`TODO.md`、`目录说明.md`、
@@ -89,7 +90,7 @@ agent(任意支持 MCP 的 IDE)
    │  stdio: present_plan
    ▼
 @flowdeck/mcp ──拉起──▶ 浏览器画布(packages/web 构建产物)
-   │                      │ WebSocket: init / confirm / cancel
+   │                      │ WebSocket: init / autosave / confirm / cancel
    ▼                      ▼
 @flowdeck/core ◀──────────(两端都只依赖 core)
 ```
@@ -101,7 +102,7 @@ agent(任意支持 MCP 的 IDE)
 - `packages/vscode` 不 import 任何 npm 包(只用 Node 内置模块 + VS Code API),只通过
   `~/.flowdeck/last-session.json` 与画布 URL 复用 mcp 的 HTTP/WS 宿主;不进根 `npm run build`
   链与 prepare-publish,唯一构建入口是根 `npm run package:vsix`(vsce 打 vsix)。
-- 跨包改动同步义务:改 schema 或图算法( core)必须同跑 web 与 mcp 的构建与 e2e(见 docs/TESTING.md)。
+- 跨包改动同步义务:改 schema 或图算法(core)必须同跑 `npm run test:core`、`npm run build` 与 e2e(见 docs/TESTING.md)。
 
 ## 子目录说明索引
 
@@ -116,8 +117,9 @@ agent(任意支持 MCP 的 IDE)
 ## 已知架构问题
 
 - 画布是唯一编辑面,`plan` 状态经 WS init 进入后由 FlowView 独占编辑;App 只通过
-  `registerCommit`(确认时拉取线性化计划)与 `onStats`(header 统计)两个回调消费画布,
-  不再回写——新增向 App 回传状态时必须走同样的单向通道,否则会重新引入双向同步。
+  `registerCommit`(确认时拉取线性化计划)、`onStats`(header 统计)与 `onAutosave`
+  (编辑防抖回传)三个回调消费画布,不再回写——新增向 App 回传状态时必须走同样的单向通道,
+  否则会重新引入双向同步。
 - `resolveWebDist` 的三级回退(env → mcp/web-dist → web/dist)让发布与开发共用一套服务,
   但开发态残留 `web-dist` 会盖住新构建(AGENTS.md 已知坑),长期应把发布布局改为构建期注入;
   且 `packages/mcp/src/doctor.ts` 为真故障检查复制了同款判定(该函数模块私有,doctor 改为

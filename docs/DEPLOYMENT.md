@@ -5,10 +5,13 @@
 
 ## 构建与发布
 
+> 当前状态(2026-12-17 复核):`npm view @flowdeck/mcp version` 与 `@flowdeck/core` 均返回
+> E404,两包尚未上架;下表是首次发布的目标与步骤,实际进度以 `TODO.md` 模块 7 为准。
+
 | 步骤 | 命令 | 预期 |
 |---|---|---|
 | 构建 | `npm run build` | 三包(core → web → mcp)依次编译,退出码 0 |
-| 发布准备 | `node scripts/prepare-publish.mjs` | 全量构建 + 画布拷入 `packages/mcp/web-dist/` + 两包 `npm pack --dry-run` 清单 + 打印检查清单 |
+| 发布准备 | `node scripts/prepare-publish.mjs` | 全量构建 + 画布拷入 `packages/mcp/web-dist/` + 对齐 `server.json` 版本 + 两包 `npm pack --dry-run` 清单 + 打印检查清单 |
 | 发布核心包 | `npm publish -w @flowdeck/core` | registry 出现 @flowdeck/core@0.9.0 |
 | 发布 MCP 包 | `npm publish -w @flowdeck/mcp` | registry 出现 @flowdeck/mcp@0.9.0(依赖刚发的 core) |
 | 验证 | `npm view @flowdeck/mcp version` | 输出 `0.9.0` |
@@ -17,6 +20,9 @@
 
 发布顺序固定先 core 后 mcp:mcp 的 `dependencies` 声明了 `@flowdeck/core`,顺序反了会发布
 一个指向不存在版本的包。
+
+`prepare-publish.mjs` 清单中的「0.9.0 已手动首发」是清单第 2-3 步执行后的前瞻口径;
+当前实际发布状态以 `npm view @flowdeck/mcp version` 与 `TODO.md` 模块 7 为准。
 
 CI 发布走 `.github/workflows/publish.yml`(Trusted Publisher / OIDC,仅 `workflow_dispatch`
 手动触发,tag 推送不触发):先复跑 `prepare-publish.mjs` + `test:core` + `test:e2e`,全绿后

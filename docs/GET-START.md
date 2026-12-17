@@ -20,7 +20,7 @@ npm install
 npm run build
 ```
 
-预期输出:`npm install` 结尾为 `found 0 vulnerabilities`(或有 allow-scripts 警告,见第 6 节);
+预期:`npm install` 正常结束(可能有 allow-scripts 警告,见第 6 节);
 `npm run build` 依次构建 core → web → mcp,退出码 0。
 
 工作区 npm 拦截了 esbuild 的 postinstall 时,补一句:
@@ -56,13 +56,18 @@ node packages/mcp/bin/flowdeck.js docs/demo-plan.md
 
 ### 4.1 接入 AI IDE(主路径)
 
-一条命令写入检测到的 IDE 配置(幂等,首次修改留备份):
+一条命令写入检测到的 IDE 配置(幂等,首次修改留备份)。npm 包尚未发布(见 README 安装节的
+发布状态),仓库态用本地入口;发布后可用 `npx -y @flowdeck/mcp setup`:
 
 ```bash
-npx -y @flowdeck/mcp setup
+# 仓库根执行(先 npm run build)
+node packages/mcp/bin/flowdeck.js setup
+# 发布后等价:npx -y @flowdeck/mcp setup
 ```
 
-再把「计划确认规范」片段贴进 rules/系统提示——两个 IDE 一份模板;分 IDE 手工配置见 ide-setup:
+`setup` 会自动把「计划确认规范」片段写入 ZCode(`AGENTS.md`)/ Cursor(`.cursorrules`)/
+Claude Code(`CLAUDE.md`)的当前目录规则文件;其余 IDE 按 ide-setup 手工粘贴同一片段
+(分 IDE 手工配置见 ide-setup):
 
 ```bash
 # 配置示例与六个 IDE 的逐一说明
@@ -102,7 +107,7 @@ node scripts/manual-session.mjs docs/demo-plan.md
 
 弹出画布并挂起等确认;确认或取消后把完整结果打成 JSON。画布 URL 始终打印到 stderr
 (浏览器窗口关了可以复制重开);环境变量 `FLOWDECK_NO_OPEN=1`
-禁止自动开浏览器,`FLOWDECK_PORT` 固定端口,`FLOWDECK_TIMEOUT_MS` 限时(超时按取消返回)。
+禁止自动开浏览器,`FLOWDECK_PORT` 指定首选端口(不可用时回退随机端口),`FLOWDECK_TIMEOUT_MS` 限时(超时按取消返回)。
 
 ### 4.5 VS Code 系 IDE 内嵌画布(扩展)
 
@@ -117,9 +122,10 @@ VS Code / Cursor / Qoder 里确认计划可以不切浏览器:仓库根 `npm run
 ### 5.1 加一种画布模块类型
 
 四处同改:`packages/core/src/schema.ts`(zod schema + 联合类型)、
-`packages/web/src/flow/FlowNode.tsx`(节点渲染 + GLYPH/TYPE_TINT)、
-`packages/web/src/flow/FlowView.tsx`(DEFAULTS + PALETTE_TYPES)、
-`packages/core/src/summary.ts`(摘要渲染)。改完必跑:`npm run build && npm run test:e2e`。
+`packages/web/src/flow/FlowNode.tsx`(节点渲染 + `TYPE_TINT`,类型色在 `nodeColor`)、
+`packages/web/src/flow/FlowView.tsx`(`defaultsFor` + `PALETTE_TYPES`)、
+`packages/core/src/summary.ts`(摘要渲染)。图标另在 `packages/web/src/components/TypeGlyph.tsx`
+补一枚 SVG(未覆盖类型走 unknown 圆点)。改完必跑:`npm run build && npm run test:core && npm run test:e2e`。
 未知类型本就会被原样保留,漏改任何一处不会崩,只会在对应环节显示占位。
 
 ### 5.2 改画布布局参数
@@ -137,7 +143,7 @@ VS Code / Cursor / Qoder 里确认计划可以不切浏览器:仓库根 `npm run
 
 | 现象 / 报错原文 | 原因 | 处理 |
 |---|---|---|
-| 不确定从哪查起(先跑这条) | 多数故障出在环境侧:Node ≥ 20、画布静态产物、历史目录可写 | `npx -y @flowdeck/mcp doctor`,真故障任一失败即退出码 1;IDE 配置状态仅提示 |
+| 不确定从哪查起(先跑这条) | 多数故障出在环境侧:Node ≥ 20、画布静态产物、历史目录可写 | `node packages/mcp/bin/flowdeck.js doctor`(发布后 `npx -y @flowdeck/mcp doctor`),真故障任一失败即退出码 1;IDE 配置状态仅提示 |
 | `FlowDeck web build not found. Run: npm run build -w @flowdeck/web` | 画布静态文件没构建 | `npm run build -w @flowdeck/web` |
 | 浏览器没自动弹出 | 设了 `FLOWDECK_NO_OPEN=1`,或系统默认浏览器未配置 | 手动打开终端/日志里的 `http://127.0.0.1:<port>/s/<id>` |
 | agent 不调用画布 | rules 片段没加,或 MCP 没注册 | 按 `docs/ide-setup.md` 第「让 Agent 主动调用画布」一节补齐 |

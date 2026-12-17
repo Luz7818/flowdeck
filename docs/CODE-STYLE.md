@@ -8,8 +8,9 @@
 - 语言与版本:TypeScript strict,Node ≥ 20;类型检查由 `tsc -p tsconfig.json` 强制
   (复核:`npm run build`,任一包类型错误即失败)。模块体系 ESM(`"type": "module"`,
   导入带 `.js` 后缀)。
-- 前端样式用 Tailwind 4 原子类,不写独立 CSS(除 `index.css` 的三行全局);类内修饰器
-  (`!h-3` 等)只在覆盖 React Flow 默认样式时使用。
+- 前端样式用 Tailwind 4 原子类;唯一全局样式文件 `packages/web/src/index.css` 承载
+  `@theme` 设计令牌、keyframes、xyflow 覆写与少量全局类(`.fd-*`),新样式优先原子类;
+  类内修饰器(`!h-3` 等)只在覆盖 React Flow 默认样式时使用。
 - 工具没管的约定:组件内回调一律 `useCallback` 并写全依赖;跨组件共享的画布服务走
   `FDContext`,不往节点 `data` 里塞函数(旧版曾因此踩过期闭包)。
 

@@ -901,3 +901,23 @@
   `npm run build` 三包 exit 0;`npm run check:tokens` 三断言全绿;
   `node packages/mcp/bin/flowdeck.js doctor` exit 0;
   `python check_docs.py flowdeck` exit 0(纯文档批次)。
+
+## 2026-12-17 · 文档核对批:发布状态与过期描述修正
+
+- 复核 `npm view @flowdeck/mcp version` 仍返回 E404(2026-12-17):README「安装与 MCP 接入」补
+  发布前状态说明与仓库态等价命令;AGENTS「当前状态」新增 npm 发布行;TODO 模块 7 状态同步复核结果;
+  `docs/GET-START.md`/`docs/ide-setup.md`/`docs/DEPLOYMENT.md` 补发布前入口与当前状态说明。
+- 过期描述修正:`docs/GET-START.md` §5.1 的 `GLYPH`/`DEFAULTS` 改为现行 `TypeGlyph`/`TYPE_TINT`/
+  `defaultsFor`;`docs/CODE-STYLE.md` 的「index.css 三行全局」改为承载 `@theme` 设计令牌、keyframes、
+  xyflow 覆写与 `.fd-*` 全局类的实际结构;`DESIGN.md` 的画布工具区改为单一顶部 dock、stagger 改为
+  画布节点与历史列表行、图标章改为 `TypeGlyph`、折叠状态描述对齐 schema `collapsed`;
+  `scripts/README.md` 删「CI(将来)」。
+- 目录与入口补全:`目录说明.md`/`docs/ARCHITECTURE.md` 根树补 `CLAUDE.md` 与 `docs/screenshots/`,
+  ARCHITECTURE 补 `scripts/` 动效令牌闸门、WS `autosave` 与 App 三个回调;`packages/README.md` 修正
+  「vscode 唯一不发布 npm」(web 亦 private)并补文件清单表;`AGENTS.md` 的 check_docs 命令改为
+  `python ../文档标准/check_docs.py flowdeck`(与 GIT/TESTING/GET-START 口径一致);
+  `docs/ide-setup.md` 修正缺配置创建条件;`docs/TESTING.md` 修正 0.1.1 断言表述并补 normalize。
+- 复核(本批实测):`npm run build` exit 0;`npm run test:core` 48 全绿;`npm run test:e2e` ALL PASS;
+  `npm run check:tokens` 三断言全绿;`npm run typecheck -w flowdeck-vscode` exit 0;
+  `node packages/mcp/bin/flowdeck.js doctor` exit 0;
+  `python ../文档标准/check_docs.py flowdeck` exit 0。

@@ -18,7 +18,11 @@ FlowDeck 把 AI 编程助手里"确认任务流程"这一步从一屏纯文本�
 
 ## 安装与 MCP 接入
 
-无需克隆仓库(Node ≥ 20;发布前的仓库开发路径见 [30 秒跑通](#30-秒跑通仓库开发路径)):
+> 发布状态(2026-12-17 复核):`@flowdeck/mcp` / `@flowdeck/core` 尚未上架 npm
+> (`npm view @flowdeck/mcp version` 返回 404);下面的 `npx` / 全局安装指令需发布后可用,
+> 现在请先走 [30 秒跑通](#30-秒跑通仓库开发路径) 从仓库构建。发布进度见 [TODO.md](TODO.md) 模块 7。
+
+发布后无需克隆仓库(Node ≥ 20;仓库开发路径见 [30 秒跑通](#30-秒跑通仓库开发路径)):
 
 ```bash
 npx -y @flowdeck/mcp serve      # 启动 MCP 服务器(IDE 配置即用)
@@ -39,6 +43,8 @@ npx -y @flowdeck/mcp doctor       # 本机自检:Node 版本 / 画布产物 / �
 的规则文件;Qoder 配置自动写入 `~/.qoder/settings.json`,DSH / WorkBuddy 无标准配置文件,
 setup 会打印各自的手编指引。
 接入出问题先跑 `doctor`(三项真故障检查,任一失败退出码 1)。
+未上架期间的仓库态等价入口:`node packages/mcp/bin/flowdeck.js setup`、
+`node packages/mcp/bin/flowdeck.js doctor`(需先 `npm install && npm run build`)。
 
 或手动编辑(完整说明见 [docs/ide-setup.md](docs/ide-setup.md)):
 
@@ -83,7 +89,8 @@ node packages/mcp/bin/flowdeck.js docs/demo-plan.md
 | `packages/vscode/` | VS Code 系内嵌扩展(IDE 窗口内显示画布,vsce 打包,不发布 npm) |
 | `scripts/` | 端到端测试、交互演示驱动、发布准备、动效令牌闸门 |
 
-每块的细节在各目录 `README.md`,整棵树见 [目录说明](目录说明.md)。
+每块的细节在 [`packages/README.md`](packages/README.md)、[`scripts/README.md`](scripts/README.md)
+与 [`packages/vscode/README.md`](packages/vscode/README.md),整棵树见 [目录说明](目录说明.md)。
 
 ## 已知做不到什么
 

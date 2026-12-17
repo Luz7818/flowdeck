@@ -29,7 +29,7 @@
 ## 用例编写规范
 
 - e2e 断言一行一事,格式 `assert(条件, '中文说明')`,失败时脚本打印完整返回 JSON。
-- 修 bug 先提交复现断言:0.1.1 的五项修复各自先有失败断言(对照 HISTORY.md 逐条可查)。
+- 修 bug 先补复现用例:能自动化的进 core 单测或 e2e 断言,浏览器手势类按人工清单复现并在 HISTORY.md 记录。
 - 模拟浏览器编辑直接改 WS 协议 JSON(跳过 DOM),断言落在最终 summary 与 plan 上——
   协议是稳定契约,DOM 不是。
 
@@ -49,7 +49,7 @@ core 单测 import 构建产物 `packages/core/dist/index.js`,`test:core` 脚本
 
 | 你动了 | 必须跑 |
 |---|---|
-| `packages/core/**`(schema/graph/summary/markdown) | `npm run build` + `npm run test:core` + `npm run test:e2e` |
+| `packages/core/**`(schema/graph/summary/markdown/normalize) | `npm run build` + `npm run test:core` + `npm run test:e2e` |
 | `packages/web/**` | `npm run build -w @flowdeck/web` + `npm run test:e2e` + `npm run check:tokens` + 浏览器人工冒烟(弹出画布拖一次) |
 | `packages/web/src/index.css`(动效令牌/时长缓动值) | `npm run check:tokens`(三断言:var(--dur 有消费 / transition-all 清零 / 裸秒值仅剩 token-exempt 豁免行) |
 | `packages/mcp/**` | `npm run build -w @flowdeck/mcp` + `npm run test:e2e` + CLI 冒烟(`node packages/mcp/bin/flowdeck.js docs/demo-plan.md`) |

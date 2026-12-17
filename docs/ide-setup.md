@@ -10,16 +10,20 @@ npx -y @flowdeck/mcp setup              # 自动检测并写入已装 IDE 的配
 npx -y @flowdeck/mcp setup --ide cursor # 只处理指定 IDE(配置不存在则创建)
 ```
 
+> npm 包尚未上架(2026-12-17 复核 `npm view @flowdeck/mcp version` 返回 404)。发布前在仓库根
+> 先 `npm run build`,再用等价入口 `node packages/mcp/bin/flowdeck.js setup`(或 `doctor`);
+> 发布后上面的 `npx -y @flowdeck/mcp ...` 才可用。
+
 支持的 id:`zcode`(`~/.zcode/mcp.json`)、`cursor`(`~/.cursor/mcp.json`)、
 `qoder`(`~/.qoder/settings.json` 的 `mcpServers`)、`claude-code`(经 `claude mcp add` 写入)、
 `vscode`(当前目录 `.vscode/mcp.json`);`dsh` / `workbuddy` 无标准用户级 JSON 配置,
 指定时只打印各自的手编指引(见 §5-6)。
 仓库开发态自动注册本地 `dist/index.js`,发布态自动用 `npx`——无需手工区分。
-命令幂等:已配置则不改动;首次修改前留 `.flowdeck-backup` 备份。ZCode 专供
-`--ide` 指定时才会创建缺失配置(避免为未安装的 IDE 留文件)。
+命令幂等:已配置则不改动;首次修改前留 `.flowdeck-backup` 备份。缺少配置文件时默认跳过
+(不替未安装的 IDE 留文件),只有显式 `--ide <id>` 指定该 IDE 时才创建。
 setup 还会自动把「让 Agent 主动调用画布」一节的 rules 片段写入 ZCode 的 `AGENTS.md` /
 Cursor 的 `.cursorrules` / Claude Code 的 `CLAUDE.md`(当前目录,幂等,首次修改留备份);
-Qoder / DSH / WorkBuddy 的 rules 片段则打印在终端供复制(落点见 §4-6)。
+VS Code / Qoder / DSH / WorkBuddy 的 rules 片段则打印在终端供复制(落点见 §4-6)。
 
 下面的分段说明供手工配置或排查用。
 
@@ -162,7 +166,7 @@ setup 会把片段打印在终端供复制:
 
 ## 故障排查
 
-- **先跑 `npx -y @flowdeck/mcp doctor`**:自检 Node 版本、画布静态产物、历史目录可写(任一失败即退出码 1),并列出各 IDE 的 MCP 配置状态(仅提示,不影响退出码)
+- **先跑 `node packages/mcp/bin/flowdeck.js doctor`(发布后 `npx -y @flowdeck/mcp doctor`)**:自检 Node 版本、画布静态产物、历史目录可写(任一失败即退出码 1),并列出各 IDE 的 MCP 配置状态(仅提示,不影响退出码)
 - **IDE 对话里没看到画布链接**:画布 URL 会经 MCP logging 通知推送到对话侧,是否直接显示在对话 UI 取决于 IDE——查该 IDE 的 MCP 日志,或复制终端 stderr 打印的画布 URL 重开画布
 - **页面 404 / 空白**:先 `npm run build -w @flowdeck/web` 生成画布静态文件
 - **端口冲突**:默认 7688,被占用或被系统保留(Windows WinNAT 段)自动换随机端口;可用 `FLOWDECK_PORT` 指定首选端口
